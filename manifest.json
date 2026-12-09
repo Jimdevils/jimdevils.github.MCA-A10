@@ -1,13 +1,13 @@
 {
   "name": "MCA-A10 ระบบประเมินแรงจูงใจ",
   "short_name": "MCA-A10",
-  "start_url": "./index.html",
+  "start_url": "./index.html?v=3",
   "display": "standalone",
   "background_color": "#f8fafc",
   "theme_color": "#0f766e",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "icon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
