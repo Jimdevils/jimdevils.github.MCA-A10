@@ -1,0 +1,82 @@
+const SHEET_NAME = 'Assessments';
+
+function doGet(e) {
+  const action = e.parameter.action;
+  if (action === 'getDashboard') {
+    return getDashboardData(e.parameter.month); // รูปแบบ YYYY-MM หรือ 'ALL'
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ready' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName(SHEET_NAME);
+    
+    // สร้างหัวตารางอัตโนมัติหากยังไม่มีชีต
+    if (!sheet) {
+      sheet = ss.insertSheet(SHEET_NAME);
+      const headers = [
+        'Timestamp', 'Month_Year', 'Assessment_Type', 'HN_Code', 'Assessor',
+        'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10',
+        'Dim1_Awareness', 'Dim2_Recognition', 'Dim3_Desire', 'Dim4_Commitment', 'Dim5_Readiness',
+        'Total_Score', 'Score_Level', 'Stage_Classification', 'Is_Determination_Strict'
+      ];
+      sheet.appendRow(headers);
+      sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e0f2fe');
+    }
+
+    const data = JSON.parse(e.postData.contents);
+    const now = new Date();
+    const monthYear = Utilities.formatDate(now, "GMT+7", "yyyy-MM");
+
+    const row = [
+      now,
+      monthYear,
+      data.assessmentType, // 'Pre' หรือ 'Post'
+      data.hnCode,
+      data.assessor,
+      ...data.scores, // อาเรย์ 10 ข้อ [q1..q10]
+      data.dimensions[0],
+      data.dimensions[1],
+      data.dimensions[2],
+      data.dimensions[3],
+      data.dimensions[4],
+      data.totalScore,
+      data.scoreLevel,
+      data.stage,
+      data.isDeterminationStrict ? 'YES' : 'NO'
+    ];
+
+    sheet.appendRow(row);
+
+    return ContentService.createTextOutput(JSON.stringify({ status: 'success', message: 'บันทึกข้อมูลเรียบร้อย' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: error.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function getDashboardData(filterMonth) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    return ContentService.createTextOutput(JSON.stringify({ records: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0];
+  const rows = values.slice(1);
+
+  const records = rows.map(r => {
+    let obj = {};
+    headers.forEach((h, i) => obj[h] = r[i]);
+    return obj;
+  }).filter(r => !filterMonth || filterMonth === 'ALL' || r.Month_Year === filterMonth);
+
+  return ContentService.createTextOutput(JSON.stringify({ records: records }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
