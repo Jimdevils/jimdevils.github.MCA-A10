@@ -56,7 +56,7 @@
     <nav class="bg-white text-slate-600 flex border-b border-slate-200 max-w-3xl mx-auto text-sm font-prompt">
       <button onclick="switchTab('assess')" id="tab-assess" class="flex-1 py-2.5 text-center tab-active">📝 แบบประเมิน</button>
       <button onclick="switchTab('guide')" id="tab-guide" class="flex-1 py-2.5 text-center">📖 คู่มือ/เกณฑ์</button>
-      <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex-1 py-2.5 text-center">📊 Dashboard</button>
+      <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex-1 py-2.5 text-center">🔒 Dashboard</button>
     </nav>
   </header>
 
@@ -272,6 +272,8 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwUj-B0d4DRxV8Clt3-sbvpYlqTL3cfBrB7b9vnaZGfyUoEwl3eMbkh4dPivnZZXVEe/exec';
+    const DASHBOARD_PIN = '1234'; // เปลี่ยนรหัส PIN สำหรับดู Dashboard ผู้บริหารได้ที่นี่
+    let isDashboardUnlocked = false;
 
     // แปลง icon.svg เป็น PNG อัตโนมัติสำหรับไอคอนหน้าจอมือถือ
     (function syncAppIconFromSvg() {
@@ -386,6 +388,16 @@
     }
 
     function switchTab(tabName) {
+      if (tabName === 'dashboard' && !isDashboardUnlocked) {
+        const inputPin = prompt('กรุณากรอกรหัส PIN สำหรับดูรายงานผู้บริหาร:');
+        if (inputPin !== DASHBOARD_PIN) {
+          alert('รหัส PIN ไม่ถูกต้อง');
+          return;
+        }
+        isDashboardUnlocked = true;
+        document.getElementById('tab-dashboard').innerHTML = '📊 Dashboard';
+      }
+
       ['assess', 'guide', 'dashboard'].forEach(t => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         document.getElementById(`tab-${t}`).classList.remove('tab-active');
